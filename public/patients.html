@@ -1,0 +1,1117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>HYGEIA 3.0 — Patient Management</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <style>
+    :root {
+      --bg:       #f1f5f9;
+      --surface:  #ffffff;
+      --panel:    #ffffff;
+      --teal:     #0f766e;
+      --teal2:    #14b8a6;
+      --pink:     #be123c;
+      --gold:     #f5c842;
+      --text:     #0f172a;
+      --muted:    #64748b;
+      --border:   #e2e8f0;
+      --glass:    rgba(255, 255, 255, 0.9);
+      --shadow:   0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+      --r:        16px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ─── NAV ─── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 18px 48px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      z-index: 100;
+    }
+    .nav-logo {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.4rem;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      color: var(--teal);
+    }
+    .nav-logo span { color: #334155; }
+    .nav-badge {
+      font-size: .7rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, var(--teal), var(--teal2));
+      color: #ffffff;
+      padding: 3px 10px;
+      border-radius: 20px;
+      margin-left: 8px;
+      letter-spacing: 1px;
+      vertical-align: middle;
+    }
+    .nav-right { display: flex; gap: 12px; align-items: center; }
+    .btn-nav {
+      padding: 8px 20px;
+      border-radius: 8px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: .85rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all .2s;
+      border: none;
+    }
+    .btn-ghost {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .btn-ghost:hover { border-color: var(--teal); color: var(--teal); }
+    .btn-teal {
+      background: linear-gradient(135deg, var(--teal), var(--teal2));
+      color: #ffffff;
+      font-weight: 700;
+    }
+    .btn-teal:hover { opacity: .88; transform: translateY(-1px); }
+
+    /* ─── HERO ─── */
+    .hero {
+      position: relative; z-index: 1;
+      padding: 140px 48px 60px;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    .hero-eyebrow {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: rgba(0,212,200,.08);
+      border: 1px solid var(--border);
+      border-radius: 30px;
+      padding: 6px 16px;
+      font-size: .78rem;
+      font-weight: 500;
+      color: var(--teal);
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      margin-bottom: 24px;
+    }
+    .hero-eyebrow .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--teal); animation: blink 1.4s infinite; }
+    @keyframes blink { 0%,100%{opacity:1}50%{opacity:.3} }
+
+    .hero h1 {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(2.6rem, 5vw, 4rem);
+      font-weight: 800;
+      line-height: 1.1;
+      margin-bottom: 20px;
+      letter-spacing: -1.5px;
+    }
+    .hero h1 em { font-style: normal; color: var(--teal); }
+    .hero p {
+      max-width: 560px;
+      color: var(--muted);
+      font-size: 1.05rem;
+      line-height: 1.7;
+      margin-bottom: 36px;
+    }
+
+    /* ─── STATS ROW ─── */
+    .stats-row {
+      display: flex; gap: 24px; flex-wrap: wrap;
+      margin-bottom: 60px;
+      position: relative; z-index: 1;
+      max-width: 1200px; margin: 0 auto 60px;
+      padding: 0 48px;
+    }
+    .stat-card {
+      flex: 1; min-width: 160px;
+      background: var(--panel);
+      border: 1px solid #cbd5e1;
+      border-radius: var(--r);
+      padding: 20px 24px;
+      position: relative;
+      overflow: hidden;
+    }
+    .stat-card::before {
+      content: '';
+      position: absolute; top: 0; left: 0; right: 0; height: 2px;
+      background: linear-gradient(90deg, var(--teal), transparent);
+    }
+    .stat-val {
+      font-family: 'Syne', sans-serif;
+      font-size: 2rem;
+      font-weight: 800;
+      color: var(--teal);
+    }
+    .stat-label { font-size: .8rem; color: var(--muted); margin-top: 4px; }
+
+    /* ─── MAIN LAYOUT ─── */
+    .main {
+      position: relative; z-index: 1;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 48px 80px;
+    }
+
+    /* ─── SECTION HEADER ─── */
+    .section-header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 28px;
+    }
+    .section-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.3rem;
+      font-weight: 700;
+    }
+    .section-title span { color: var(--teal); }
+
+    /* ─── SEARCH/FILTER BAR ─── */
+    .toolbar {
+      display: flex; gap: 12px; flex-wrap: wrap;
+      margin-bottom: 28px;
+    }
+    .search-wrap {
+      flex: 1; min-width: 200px;
+      position: relative;
+    }
+    .search-wrap i {
+      position: absolute; left: 14px; top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted); font-size: .9rem;
+    }
+    .search-input {
+      width: 100%;
+      padding: 11px 16px 11px 40px;
+      background: var(--panel);
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      color: #334155;
+      font-family: 'DM Sans', sans-serif;
+      font-size: .9rem;
+      transition: border-color .2s;
+    }
+    .search-input:focus { outline: none; border-color: var(--teal); }
+    .search-input::placeholder { color: var(--muted); }
+
+    .filter-select {
+      padding: 11px 14px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-size: .85rem;
+      cursor: pointer;
+    }
+    .filter-select:focus { outline: none; border-color: var(--teal); }
+
+    /* ─── PATIENT GRID ─── */
+    #patient-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 20px;
+    }
+
+    .patient-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      padding: 24px;
+      cursor: pointer;
+      transition: all .25s;
+      position: relative;
+      overflow: hidden;
+      animation: cardIn .4s ease both;
+    }
+    @keyframes cardIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .patient-card::after {
+      content: '';
+      position: absolute; inset: 0;
+      background: linear-gradient(135deg, rgba(0,212,200,.04), transparent);
+      opacity: 0; transition: opacity .25s;
+    }
+    .patient-card:hover { border-color: var(--teal); transform: translateY(-4px); box-shadow: 0 12px 40px rgba(0,212,200,.1); }
+    .patient-card:hover::after { opacity: 0.5; }
+
+    .card-top { display: flex; align-items: center; gap: 14px; margin-bottom: 16px; }
+    .avatar {
+      width: 52px; height: 52px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Syne', sans-serif;
+      font-size: 1.2rem;
+      font-weight: 800;
+      flex-shrink: 0;
+      border: 2px solid var(--border);
+    }
+    .avatar-M { background: rgba(0,212,200,.12); color: var(--teal); }
+    .avatar-F { background: rgba(255,79,123,.1); color: var(--pink); }
+    .avatar-O { background: rgba(245,200,66,.1); color: var(--gold); }
+
+    .card-name { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 1rem; }
+    .card-sub  { font-size: .78rem; color: var(--muted); margin-top: 2px; }
+
+    .card-vitals {
+      display: grid; grid-template-columns: 1fr;
+      gap: 8px;
+    }
+    .cv-item {
+      background: #f8fafc;
+      border-radius: 8px;
+      padding: 8px 10px;
+      display: flex; align-items: center; gap: 7px;
+    }
+    .cv-item i { font-size: .8rem; color: var(--teal); width: 14px; text-align: center; }
+    .cv-text .cv-val { font-size: .85rem; font-weight: 600; }
+    .cv-text .cv-lbl { font-size: .7rem; color: var(--muted); }
+
+    .card-footer {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+    .condition-badge {
+      font-size: .72rem; font-weight: 600;
+      padding: 3px 10px; border-radius: 20px;
+      background: rgba(0,212,200,.1);
+      color: var(--teal);
+      border: 1px solid rgba(0,212,200,.2);
+    }
+    .card-arrow { color: var(--muted); font-size: .85rem; transition: color .2s, transform .2s; }
+    .patient-card:hover .card-arrow { color: var(--teal); transform: translateX(3px); }
+
+    /* ─── EMPTY STATE ─── */
+    .empty-state {
+      text-align: center;
+      padding: 80px 20px;
+      color: var(--muted);
+      grid-column: 1/-1;
+    }
+    .empty-state i { font-size: 3rem; margin-bottom: 16px; opacity: .3; }
+    .empty-state p { font-size: 1rem; }
+
+    /* ─── MODAL OVERLAY ─── */
+    .modal-overlay {
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,.7);
+      backdrop-filter: blur(8px);
+      z-index: 500;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .modal-overlay.open { display: flex; }
+
+    /* Device Modal Styling (Sync with index.html) */
+    .device-modal-overlay {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.7); backdrop-filter: blur(8px);
+      z-index: 1000; display: none; align-items: center; justify-content: center; padding: 20px;
+    }
+    .device-modal-overlay.open { display: flex; }
+    .device-modal {
+      background: var(--surface); border-radius: 20px; width: 100%; max-width: 400px;
+      padding: 30px; box-shadow: var(--shadow); position: relative; animation: modalIn 0.3s ease;
+    }
+    .device-list { margin-top: 20px; display: flex; flex-direction: column; gap: 10px; max-height: 300px; overflow-y: auto; }
+    .device-option {
+      padding: 15px; border: 1px solid var(--border); border-radius: 12px; cursor: pointer;
+      display: flex; align-items: center; justify-content: space-between; transition: all 0.2s;
+    }
+    .device-option:hover { border-color: var(--teal); background: rgba(15, 118, 110, 0.05); }
+    .device-option.active { border-color: var(--teal); background: rgba(15, 118, 110, 0.1); font-weight: 600; }
+    .device-option.assigned { opacity: 0.5; cursor: not-allowed; border-style: dashed; }
+    .device-modal h3 { margin-top: 0; font-family: 'Syne', sans-serif; color: var(--text); }
+
+    /* ─── MODAL ─── */
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      width: 100%;
+      max-width: 640px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 36px;
+      position: relative;
+      animation: modalIn .3s ease;
+      scrollbar-width: thin;
+      scrollbar-color: var(--border) transparent;
+    }
+    @keyframes modalIn {
+      from { opacity: 0; transform: scale(.95) translateY(20px); }
+      to   { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .modal-close {
+      position: absolute; top: 18px; right: 18px;
+      background: rgba(255,255,255,.05);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      width: 34px; height: 34px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: all .2s;
+    }
+    .modal-close:hover { color: var(--text); border-color: var(--text); }
+
+    .modal-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.5rem;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+    .modal-sub { font-size: .88rem; color: var(--muted); margin-bottom: 28px; }
+
+    /* ─── FORM ─── */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+    .form-group { display: flex; flex-direction: column; gap: 6px; }
+    .form-group.full { grid-column: 1/-1; }
+
+    label {
+      font-size: .78rem;
+      font-weight: 500;
+      color: var(--muted);
+      letter-spacing: .5px;
+      text-transform: uppercase;
+    }
+
+    input, select, textarea {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-size: .9rem;
+      padding: 11px 14px;
+      transition: border-color .2s;
+      width: 100%;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--teal);
+      box-shadow: 0 0 0 3px rgba(0,212,200,.08);
+    }
+    input::placeholder, textarea::placeholder { color: var(--muted); }
+    select option { background: var(--panel); }
+    textarea { resize: vertical; min-height: 80px; }
+
+    /* ─── DIVIDER ─── */
+    .form-divider {
+      grid-column: 1/-1;
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 8px 0;
+    }
+    .form-section-label {
+      grid-column: 1/-1;
+      font-family: 'Syne', sans-serif;
+      font-size: .82rem;
+      font-weight: 700;
+      color: var(--teal);
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      margin-top: 4px;
+    }
+
+    .btn-submit {
+      grid-column: 1/-1;
+      margin-top: 8px;
+      padding: 14px;
+      background: linear-gradient(135deg, var(--teal), var(--teal2));
+      color: #ffffff;
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 1rem;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all .2s;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+    }
+    .btn-submit:hover { opacity: .88; transform: translateY(-1px); }
+    .btn-submit:disabled { opacity: .5; cursor: not-allowed; transform: none; }
+
+    /* ─── TOAST ─── */
+    #toast {
+      position: fixed; bottom: 28px; right: 28px;
+      background: #0f172a;
+      color: #ffffff;
+      font-weight: 600;
+      padding: 14px 22px;
+      border-radius: 12px;
+      font-size: .9rem;
+      z-index: 9999;
+      transform: translateY(80px);
+      opacity: 0;
+      transition: all .35s;
+      display: flex; align-items: center; gap: 8px;
+      box-shadow: 0 8px 30px rgba(0,212,200,.35);
+    }
+    #toast.show { transform: translateY(0); opacity: 1; }
+    #toast.error { background: var(--pink); box-shadow: 0 8px 30px rgba(255,79,123,.35); color: #fff; }
+
+    /* ─── LOADING ─── */
+    .loading-spinner {
+      display: flex; align-items: center; justify-content: center;
+      padding: 60px;
+      grid-column: 1/-1;
+    }
+    .spinner {
+      width: 40px; height: 40px;
+      border: 3px solid var(--border);
+      border-top-color: var(--teal);
+      border-radius: 50%;
+      animation: spin .8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    @media (max-width: 768px) {
+      nav { padding: 16px 20px; }
+      .hero { padding: 120px 20px 40px; }
+      .stats-row { padding: 0 20px; }
+      .main { padding: 0 20px 60px; }
+      .form-grid { grid-template-columns: 1fr; }
+      .form-group.full { grid-column: 1; }
+      .btn-submit { grid-column: 1; }
+    }
+    /* ─── CSV EXPORT BUTTON ─── */
+    .btn-csv {
+      display: flex; align-items: center; gap: 8px;
+      padding: 9px 18px;
+      background: transparent;
+      border: 1px solid rgba(0,212,200,.35);
+      border-radius: 10px;
+      color: var(--teal);
+      font-family: 'DM Sans', sans-serif;
+      font-size: .82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all .22s;
+      letter-spacing: .3px;
+      white-space: nowrap;
+    }
+    .btn-csv:hover {
+      background: rgba(0,212,200,.08);
+      border-color: var(--teal);
+      transform: translateY(-1px);
+      box-shadow: 0 4px 18px rgba(0,212,200,.15);
+    }
+    .btn-csv:disabled {
+      opacity: .5; cursor: not-allowed; transform: none; box-shadow: none;
+    }
+    .btn-csv i { font-size: .95rem; }
+
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">HYGEIA<span class="nav-badge">LIVE</span></div>
+  <div class="nav-right">
+    <button class="btn-nav btn-ghost" onclick="window.location.href='index.html'">
+      <i class="fas fa-chart-line" style="margin-right:6px"></i>Dashboard
+    </button>
+    <button class="btn-nav btn-teal" onclick="openModal()">
+      <i class="fas fa-user-plus" style="margin-right:6px"></i>Register Patient
+    </button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-eyebrow"><div class="dot"></div>Online</div>
+  <h1>Adult Home <em>Patient</em><br/>Management</h1>
+</section>
+
+<!-- STATS -->
+<div class="stats-row" id="stats-row">
+  <div class="stat-card">
+    <div class="stat-val" id="stat-total">—</div>
+    <div class="stat-label"><i class="fas fa-users" style="margin-right:6px;color:var(--teal)"></i>Total Patients</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-val" id="stat-male" style="color:var(--teal)">—</div>
+    <div class="stat-label"><i class="fas fa-mars" style="margin-right:6px"></i>Male</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-val" id="stat-female" style="color:var(--pink)">—</div>
+    <div class="stat-label"><i class="fas fa-venus" style="margin-right:6px"></i>Female</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-val" id="stat-units" style="color:var(--teal2)">—</div>
+    <div class="stat-label"><i class="fas fa-microchip" style="margin-right:6px"></i>Available Units</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-val" id="stat-age" style="color:var(--gold)">—</div>
+    <div class="stat-label"><i class="fas fa-birthday-cake" style="margin-right:6px"></i>Avg. Age</div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<main class="main">
+  <div class="section-header">
+    <div class="section-title">Registered <span>Residents</span></div>
+    <div style="display: flex; gap: 10px;">      
+      <button class="btn-csv" id="csv-btn" onclick="downloadPatientsCSV()">
+        <i class="fas fa-file-csv"></i>
+        <span>Export Patients CSV</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="toolbar">
+    <div class="search-wrap">
+      <i class="fas fa-search"></i>
+      <input type="text" class="search-input" id="search-input" placeholder="Search by name or condition…" oninput="filterPatients()"/>
+    </div>
+    <select class="filter-select" id="filter-gender" onchange="filterPatients()">
+      <option value="">All Genders</option>
+      <option value="Male">Male</option>
+      <option value="Female">Female</option>
+      <option value="Other">Other</option>
+    </select>
+    <select class="filter-select" id="filter-blood" onchange="filterPatients()">
+      <option value="">All Blood Groups</option>
+      <option>A+</option><option>A−</option>
+      <option>B+</option><option>B−</option>
+      <option>AB+</option><option>AB−</option>
+      <option>O+</option><option>O−</option>
+    </select>
+  </div>
+
+  <div id="patient-grid">
+    <div class="loading-spinner"><div class="spinner"></div></div>
+  </div>
+</main>
+
+<!-- REGISTRATION MODAL -->
+<div class="modal-overlay" id="modal-overlay" onclick="handleOverlayClick(event)">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal()"><i class="fas fa-times"></i></button>
+    <div class="modal-title">Register New Patient</div>
+    <div class="modal-sub">Fill in the resident's details to create their profile.</div>
+
+    <div class="form-grid" id="reg-form">
+      <!-- Personal Info -->
+      <div class="form-section-label">Personal Information</div>
+
+      <div class="form-group full">
+        <label>Full Name *</label>
+        <input type="text" id="f-name" placeholder="e.g. John Michael Smith" required/>
+      </div>
+      <div class="form-group">
+        <label>Date of Birth *</label>
+        <input type="date" id="f-dob" required/>
+      </div>
+      <div class="form-group">
+        <label>Gender *</label>
+        <select id="f-gender">
+          <option value="">Select gender</option>
+          <option>Male</option>
+          <option>Female</option>
+          <option>Other</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Blood Group *</label>
+        <select id="f-blood">
+          <option value="">Select</option>
+          <option>A+</option><option>A−</option>
+          <option>B+</option><option>B−</option>
+          <option>AB+</option><option>AB−</option>
+          <option>O+</option><option>O−</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Room / Bed Number</label>
+        <input type="text" id="f-room" placeholder="e.g. Room 12 / Bed A"/>
+      </div>
+      <div class="form-group">
+        <label>Assigned Device ID *</label>
+        <input type="hidden" id="f-device" value="">
+        <button type="button" id="open-device-modal-reg" class="filter-select" 
+                style="text-align: left; display: flex; justify-content: space-between; align-items: center;" 
+                onclick="window.openRegDeviceModal()">
+          <span id="reg-unit-display">Select Unit</span>
+          <i class="fas fa-chevron-right" style="color: var(--teal); font-size: 0.8rem;"></i>
+        </button>
+      </div>
+
+      <hr class="form-divider"/>
+
+      <!-- Medical Info -->
+      <div class="form-section-label">Medical Information</div>
+
+      <div class="form-group full">
+        <label>Primary Condition / Diagnosis</label>
+        <input type="text" id="f-condition" placeholder="e.g. Hypertension, Type 2 Diabetes"/>
+      </div>
+      <div class="form-group">
+        <label>Allergies</label>
+        <input type="text" id="f-allergies" placeholder="e.g. Penicillin, Nuts"/>
+      </div>
+      <div class="form-group">
+        <label>Admission Date</label>
+        <input type="date" id="f-admission"/>
+      </div>
+      <div class="form-group full">
+        <label>Current Medications</label>
+        <textarea id="f-meds" placeholder="List current medications and dosages…"></textarea>
+      </div>
+      <div class="form-group full">
+        <label>Additional Notes</label>
+        <textarea id="f-notes" placeholder="Any additional information for caregivers…"></textarea>
+      </div>
+
+      <hr class="form-divider"/>
+
+      <!-- Emergency Contact -->
+      <div class="form-section-label">Emergency Contact</div>
+
+      <div class="form-group">
+        <label>Contact Name</label>
+        <input type="text" id="f-ec-name" placeholder="e.g. Sarah Smith"/>
+      </div>
+      <div class="form-group">
+        <label>Relationship</label>
+        <input type="text" id="f-ec-rel" placeholder="e.g. Daughter"/>
+      </div>
+      <div class="form-group full">
+        <label>Contact Phone</label>
+        <input type="tel" id="f-ec-phone" placeholder="e.g. +94 77 123 4567"/>
+      </div>
+
+      <button class="btn-submit" id="submit-btn" onclick="registerPatient()">
+        <i class="fas fa-user-check"></i> Register Patient
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Device Selection Modal for Registration -->
+<div class="device-modal-overlay" id="reg-device-modal-overlay" onclick="if(event.target === this) closeRegDeviceModal()">
+  <div class="device-modal">
+    <button class="remove-btn" onclick="closeRegDeviceModal()" style="position:absolute; top:15px; right:15px;"><i class="fas fa-times"></i></button>
+    <h3>Select Hardware Unit</h3>
+    <p style="font-size: 0.85rem; color: var(--muted);">Choose the unit to assign to this resident.</p>
+    <div class="device-list" id="reg-device-list">
+      <!-- Populated via JS -->
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<!-- Firebase -->
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-app.js";
+  import {
+    getFirestore, collection, addDoc, onSnapshot,
+    query, orderBy, serverTimestamp, doc, deleteDoc, getDocs
+  } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "REPLACE_WITH_YOUR_API_KEY",
+    authDomain: "REPLACE_WITH_YOUR_PROJECT_ID.firebaseapp.com",
+    projectId: "REPLACE_WITH_YOUR_PROJECT_ID",
+    storageBucket: "REPLACE_WITH_YOUR_PROJECT_ID.firebasestorage.app",
+    messagingSenderId: "REPLACE_WITH_YOUR_SENDER_ID",
+    appId: "REPLACE_WITH_YOUR_APP_ID"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db  = getFirestore(app);
+
+  const TOTAL_UNITS = 10; // Set your desired unit count here
+  let allPatients = [];
+
+  // ── Live listener ──
+  const q = query(collection(db, "patients"), orderBy("createdAt", "desc"));
+  onSnapshot(q, snap => {
+    allPatients = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    renderStats(allPatients);
+    window.applyPatientFilters(allPatients);
+  });
+
+  function calcAge(dob) {
+    if (!dob) return null;
+    const b = new Date(dob), now = new Date();
+    let age = now.getFullYear() - b.getFullYear();
+    if (now < new Date(now.getFullYear(), b.getMonth(), b.getDate())) age--;
+    return age;
+  }
+
+  function renderStats(pts) {
+    document.getElementById('stat-total').textContent  = pts.length || 0;
+    document.getElementById('stat-male').textContent   = pts.filter(p => p.gender === 'Male').length || 0;
+    document.getElementById('stat-female').textContent = pts.filter(p => p.gender === 'Female').length || 0;
+    
+    // Calculate available units based on fixed TOTAL_UNITS
+    const assignedDeviceIds = new Set(pts.map(p => p.deviceId).filter(id => id));
+    const available = Math.max(0, TOTAL_UNITS - assignedDeviceIds.size);
+    document.getElementById('stat-units').textContent = available;
+
+    const ages = pts.map(p => calcAge(p.dob)).filter(a => a !== null);
+    document.getElementById('stat-age').textContent =
+      ages.length ? Math.round(ages.reduce((a,b)=>a+b,0)/ages.length) : '—';
+  }
+
+  // Modal Functions for Registration Device Selection
+  window.openRegDeviceModal = () => {
+    renderRegDeviceList();
+    document.getElementById('reg-device-modal-overlay').classList.add('open');
+  };
+  
+  window.closeRegDeviceModal = () => {
+    document.getElementById('reg-device-modal-overlay').classList.remove('open');
+  };
+
+  window.selectRegDevice = (id) => {
+    const assignedIds = allPatients.map(p => p.deviceId);
+    if (assignedIds.includes(id)) {
+      showToast('This unit is already assigned to another resident.', true);
+      return; 
+    }
+    document.getElementById('f-device').value = id;
+    document.getElementById('reg-unit-display').innerText = id.replace('unit_0', 'Unit ').replace('unit_', 'Unit ');
+    window.closeRegDeviceModal();
+  };
+
+  function renderRegDeviceList() {
+    const list = document.getElementById('reg-device-list');
+    if (!list) return;
+    list.innerHTML = '';
+    const assignedIds = allPatients.map(p => p.deviceId);
+    const selectedId = document.getElementById('f-device').value;
+
+    for (let i = 1; i <= TOTAL_UNITS; i++) {
+      const id = i < 10 ? `unit_0${i}` : `unit_${i}`;
+      const isAssigned = assignedIds.includes(id);
+      const isSelected = id === selectedId;
+      const div = document.createElement('div');
+      div.className = `device-option ${isSelected ? 'active' : ''} ${isAssigned ? 'assigned' : ''}`;
+      div.innerHTML = `
+        <span>Unit ${i} ${isAssigned ? '<small>(In Use)</small>' : ''}</span>
+        ${isSelected ? '<i class="fas fa-check-circle" style="color:var(--primary-color)"></i>' : (isAssigned ? '<i class="fas fa-lock"></i>' : '<i class="far fa-circle"></i>')}
+      `;
+      div.onclick = () => window.selectRegDevice(id);
+      list.appendChild(div);
+    }
+  }
+
+  function avatarClass(gender) {
+    return gender === 'Female' ? 'avatar-F' : gender === 'Male' ? 'avatar-M' : 'avatar-O';
+  }
+
+  function initials(name) {
+    return name.trim().split(' ').map(w=>w[0]).slice(0,2).join('').toUpperCase();
+  }
+
+  window.applyPatientFilters = function(pts) {
+    const search = (document.getElementById('search-input')?.value || '').toLowerCase();
+    const gender = document.getElementById('filter-gender')?.value || '';
+    const blood  = document.getElementById('filter-blood')?.value || '';
+
+    let filtered = pts.filter(p => {
+      const matchSearch = !search ||
+        (p.name || '').toLowerCase().includes(search) ||
+        (p.condition || '').toLowerCase().includes(search);
+      const matchGender = !gender || p.gender === gender;
+      const matchBlood  = !blood  || p.bloodGroup === blood;
+      return matchSearch && matchGender && matchBlood;
+    });
+
+    const grid = document.getElementById('patient-grid');
+    if (!filtered.length) {
+      grid.innerHTML = `<div class="empty-state">
+        <i class="fas fa-user-slash"></i>
+        <p>No patients found. Register a new patient to get started.</p>
+      </div>`;
+      return;
+    }
+
+    grid.innerHTML = filtered.map((p, i) => {
+      const age = calcAge(p.dob);
+      const avCls = avatarClass(p.gender);
+      const ini   = initials(p.name || '?');
+      const genderIcon = p.gender === 'Female' ? 'fa-venus' : p.gender === 'Male' ? 'fa-mars' : 'fa-genderless';
+      return `
+      <div class="patient-card" style="animation-delay:${i*0.05}s"
+           onclick="window.location.href='patient.html?id=${p.id}'">
+        <div class="card-top">
+          <div class="avatar ${avCls}">${ini}</div>
+          <div>
+            <div class="card-name">${p.name}</div>
+            <div class="card-sub">
+              <i class="fas ${genderIcon}" style="margin-right:4px"></i>${p.gender || '—'} · ${age !== null ? age + ' yrs' : '—'}
+            </div>
+            <div style="font-size: 0.7rem; color: var(--teal); font-weight: 600; margin-top: 4px;">
+              <i class="fas fa-microchip"></i> (${p.deviceId ? p.deviceId.replace('unit_0', 'Unit ').replace('unit_', 'Unit ') : 'Unit 1'})
+            </div>
+          </div>
+        </div>
+        <div class="card-vitals">
+          <div class="cv-item">
+            <i class="fas fa-tint"></i>
+            <div class="cv-text">
+              <div class="cv-val">${p.bloodGroup || '—'}</div>
+              <div class="cv-lbl">Blood Group</div>
+            </div>
+          </div>
+          <div class="cv-item">
+            <i class="fas fa-door-open"></i>
+            <div class="cv-text">
+              <div class="cv-val">${p.room || '—'}</div>
+              <div class="cv-lbl">Room</div>
+            </div>
+          </div>
+          <div class="cv-item">
+            <i class="fas fa-calendar-check"></i>
+            <div class="cv-text">
+              <div class="cv-val">${p.admissionDate || '—'}</div>
+              <div class="cv-lbl">Admitted</div>
+            </div>
+          </div>
+          <div class="cv-item">
+            <i class="fas fa-phone-alt"></i>
+            <div class="cv-text">
+              <div class="cv-val" style="font-size:.75rem">${p.ecName || '—'}</div>
+              <div class="cv-lbl">Emergency</div>
+            </div>
+          </div>
+        </div>
+        <div class="card-footer">
+          <span class="condition-badge">${p.condition || 'No condition listed'}</span>
+          <i class="fas fa-arrow-right card-arrow"></i>
+        </div>
+      </div>`;
+    }).join('');
+  };
+
+  // Define global filter function for HTML event handlers
+  window.filterPatients = () => {
+    window.applyPatientFilters(allPatients);
+  };
+
+  // ── Register Patient ──
+  window.registerPatient = async function() {
+    const name = document.getElementById('f-name').value.trim();
+    const dob  = document.getElementById('f-dob').value;
+    const gender = document.getElementById('f-gender').value;
+    const blood  = document.getElementById('f-blood').value;
+    const deviceId = document.getElementById('f-device').value.trim();
+
+    if (!name || !dob || !gender || !blood || !deviceId) {
+      showToast('Please fill in all required fields (*)', true);
+      return;
+    }
+
+    const btn = document.getElementById('submit-btn');
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Registering…';
+
+    const data = {
+      name, dob, gender,
+      bloodGroup:    blood,
+      deviceId:      deviceId,
+      room:          document.getElementById('f-room').value.trim(),
+      condition:     document.getElementById('f-condition').value.trim(),
+      allergies:     document.getElementById('f-allergies').value.trim(),
+      admissionDate: document.getElementById('f-admission').value,
+      medications:   document.getElementById('f-meds').value.trim(),
+      notes:         document.getElementById('f-notes').value.trim(),
+      ecName:        document.getElementById('f-ec-name').value.trim(),
+      ecRelation:    document.getElementById('f-ec-rel').value.trim(),
+      ecPhone:       document.getElementById('f-ec-phone').value.trim(),
+      createdAt:     serverTimestamp()
+    };
+
+    try {
+      await addDoc(collection(db, "patients"), data);
+      closeModal();
+      window.clearForm();
+      showToast('✓ Patient registered successfully!');
+    } catch(e) {
+      console.error(e);
+      showToast('Failed to register patient. Check console.', true);
+    } finally {
+      btn.disabled = false;
+      btn.innerHTML = '<i class="fas fa-user-check"></i> Register Patient';
+    }
+  };
+
+  // ── Download All Patients as CSV ──
+  window.downloadPatientsCSV = async () => {
+    const btn = document.getElementById('csv-btn');
+    const originalHTML = btn.innerHTML;
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> <span>Generating…</span>';
+
+    try {
+      const snap = await getDocs(query(collection(db, "patients"), orderBy("createdAt", "desc")));
+
+      if (snap.empty) {
+        showToast('No patients registered yet.', true);
+        btn.disabled = false;
+        btn.innerHTML = originalHTML;
+        return;
+      }
+
+      // ── Build CSV ──────────────────────────────────────────────────────
+      const headers = [
+        'Patient ID',
+        'Full Name',
+        'Date of Birth',
+        'Age',
+        'Gender',
+        'Blood Group',
+        'Room / Bed',
+        'Admission Date',
+        'Primary Condition',
+        'Allergies',
+        'Current Medications',
+        'Additional Notes',
+        'Emergency Contact Name',
+        'Emergency Contact Relation',
+        'Emergency Contact Phone',
+        'Registered On'
+      ];
+
+      function calcAge(dob) {
+        if (!dob) return '';
+        const b = new Date(dob), now = new Date();
+        let age = now.getFullYear() - b.getFullYear();
+        if (now < new Date(now.getFullYear(), b.getMonth(), b.getDate())) age--;
+        return age;
+      }
+
+      function esc(val) {
+        if (val === null || val === undefined) return '';
+        const str = String(val).replace(/"/g, '""');
+        // Wrap in quotes if contains comma, newline, or quote
+        return (str.includes(',') || str.includes('\n') || str.includes('"'))
+          ? `"${str}"` : str;
+      }
+
+      const rows = snap.docs.map(d => {
+        const p = d.data();
+        let regDate = '';
+        if (p.createdAt && p.createdAt.toDate) {
+          regDate = p.createdAt.toDate().toLocaleDateString('en-GB');
+        }
+        return [
+          esc(d.id),
+          esc(p.name),
+          esc(p.dob),
+          esc(calcAge(p.dob)),
+          esc(p.gender),
+          esc(p.bloodGroup),
+          esc(p.room),
+          esc(p.deviceId),
+          esc(p.admissionDate),
+          esc(p.condition),
+          esc(p.allergies),
+          esc(p.medications),
+          esc(p.notes),
+          esc(p.ecName),
+          esc(p.ecRelation),
+          esc(p.ecPhone),
+          esc(regDate)
+        ].join(',');
+      });
+
+      const csv = [headers.map(esc).join(','), ...rows].join('\r\n');
+
+      // ── Trigger Download ───────────────────────────────────────────────
+      const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+      const url  = URL.createObjectURL(blob);
+      const now  = new Date().toISOString().slice(0,10);
+      const a    = document.createElement('a');
+      a.href     = url;
+      a.download = `HYGEIA_Patients_${now}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+
+      showToast(`✓ Exported ${snap.size} patient records`);
+
+    } catch(e) {
+      console.error('CSV export error:', e);
+      showToast('Export failed. Check console.', true);
+    } finally {
+      btn.disabled  = false;
+      btn.innerHTML = originalHTML;
+    }
+  };
+
+  function clearForm() {
+    const fields = [
+      'f-name','f-dob','f-gender','f-blood','f-room','f-device','f-condition',
+      'f-allergies','f-admission','f-meds','f-notes','f-ec-name','f-ec-rel','f-ec-phone'
+    ];
+    fields.forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.value = '';
+    });
+    // Reset unit display
+    document.getElementById('reg-unit-display').innerText = 'Select Unit';
+  }
+  window.clearForm = clearForm;
+
+  // ── Toast ──
+  function showToast(msg, isError = false) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.className = 'show' + (isError ? ' error' : '');
+    setTimeout(() => t.className = '', 3500);
+  }
+</script>
+
+<script>
+  function openModal() {
+    document.getElementById('modal-overlay').classList.add('open');
+    window.dispatchEvent(new CustomEvent('modalOpened'));
+    document.body.style.overflow = 'hidden';
+  }
+  function closeModal() {
+    document.getElementById('modal-overlay').classList.remove('open');
+    document.body.style.overflow = '';
+  }
+  function handleOverlayClick(e) {
+    if (e.target === document.getElementById('modal-overlay')) closeModal();
+  }
+</script>
+
+<script type="module">
+  window.addEventListener('modalOpened', () => {
+    // Reset device selection when registration modal opens
+    document.getElementById('f-device').value = '';
+    document.getElementById('reg-unit-display').innerText = 'Select Unit';
+  });
+</script>
+
+</body>
+</html>

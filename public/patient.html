@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Patient Profile — HYGEIA 3.0</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <style>
+    :root {
+      --bg:      #f8fafc;
+      --surface: #ffffff;
+      --panel:   #ffffff;
+      --teal:    #0f766e;
+      --teal2:   #14b8a6;
+      --pink:    #ef4444;
+      --gold:    #f5c842;
+      --text:    #1e293b;
+      --muted:   #64748b;
+      --border:  #e2e8f0;
+      --r:       16px;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: sticky; top: 0;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 16px 48px;
+      background: white;
+      border-bottom: 1px solid var(--border);
+      z-index: 100;
+    }
+    .nav-back {
+      display: flex; align-items: center; gap: 8px;
+      color: var(--muted);
+      font-size: .9rem;
+      cursor: pointer;
+      transition: color .2s;
+      background: none; border: none;
+    }
+    .nav-back:hover { color: var(--teal); }
+    .nav-logo {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.2rem; font-weight: 800;
+      color: var(--teal);
+    }
+    .nav-logo span { color: var(--text); }
+
+    /* ── HERO PROFILE ── */
+    .profile-hero {
+      position: relative; z-index: 1;
+      padding: 48px 48px 0;
+      max-width: 1100px; margin: 0 auto;
+    }
+
+    /* Big teal line top */
+    .profile-hero::before {
+      content: '';
+      display: block;
+      height: 3px;
+      width: 80px;
+      background: linear-gradient(90deg, var(--teal), transparent);
+      margin-bottom: 32px;
+      border-radius: 2px;
+    }
+
+    .profile-header {
+      display: flex; align-items: flex-start; gap: 28px;
+      flex-wrap: wrap;
+    }
+
+    .profile-avatar {
+      width: 90px; height: 90px;
+      border-radius: 22px;
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Syne', sans-serif;
+      font-size: 2rem; font-weight: 800;
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .avatar-M { background: rgba(0,212,200,.12); color: var(--teal); }
+    .avatar-F { background: rgba(255,79,123,.1); color: var(--pink); }
+    .avatar-O { background: rgba(245,200,66,.1); color: var(--gold); }
+
+    .profile-info { flex: 1; }
+    .profile-name {
+      font-family: 'Syne', sans-serif;
+      font-size: 2.2rem; font-weight: 800;
+      line-height: 1.1;
+      margin-bottom: 8px;
+    }
+    .profile-meta {
+      display: flex; gap: 16px; flex-wrap: wrap;
+      font-size: .85rem; color: var(--muted);
+      margin-bottom: 16px;
+    }
+    .profile-meta span { display: flex; align-items: center; gap: 5px; }
+    .profile-meta i { color: var(--teal); }
+
+    .profile-condition {
+      display: inline-flex; align-items: center; gap: 7px;
+      background: rgba(0,212,200,.08);
+      border: 1px solid rgba(0,212,200,.2);
+      border-radius: 30px;
+      padding: 6px 16px;
+      font-size: .82rem; font-weight: 500;
+      color: var(--teal);
+    }
+
+    .profile-actions {
+      display: flex; gap: 12px; flex-wrap: wrap;
+      margin-top: 4px;
+    }
+
+    .btn {
+      padding: 10px 22px;
+      border-radius: 10px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: .88rem; font-weight: 600;
+      cursor: pointer; border: none;
+      transition: all .2s;
+      display: flex; align-items: center; gap: 7px;
+    }
+    .btn-teal {
+      background: var(--teal);
+      color: white;
+    }
+    .btn-teal:hover { opacity: .88; transform: translateY(-1px); }
+    .btn-ghost {
+      background: white;
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .btn-ghost:hover { border-color: var(--teal); color: var(--teal); }
+    .btn-danger {
+      background: transparent;
+      border: 1px solid rgba(255,79,123,.3);
+      color: var(--pink);
+    }
+    .btn-danger:hover { background: rgba(255,79,123,.08); }
+
+    /* ── HYGEIA BUTTON (SPECIAL) ── */
+    .btn-hygeia {
+      width: 100%;
+      padding: 14px;
+      background: var(--teal);
+      color: white;
+      font-weight: 700;
+      border-radius: 12px;
+      justify-content: center;
+    }
+    .btn-hygeia::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: linear-gradient(135deg, rgba(255,255,255,.15), transparent);
+      transition: opacity .2s;
+    }
+    .btn-hygeia:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 40px rgba(0,212,200,.45);
+    }
+    .btn-hygeia .btn-pulse {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: #080e1a;
+      animation: btnPulse 1.5s infinite;
+    }
+    @keyframes btnPulse {
+      0%,100%{transform:scale(1);opacity:1}
+      50%{transform:scale(1.5);opacity:.5}
+    }
+
+    /* ── GRID ── */
+    .content {
+      position: relative; z-index: 1;
+      max-width: 1100px; margin: 40px auto;
+      padding: 0 48px 80px;
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 24px;
+    }
+
+    @media (max-width: 900px) {
+      nav { padding: 14px 20px; }
+      .profile-hero { padding: 32px 20px 0; }
+      .content { padding: 0 20px 60px; grid-template-columns: 1fr; }
+    }
+
+    /* ── CARD ── */
+    .info-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      padding: 28px;
+    }
+    .info-card + .info-card { margin-top: 20px; }
+
+    .card-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 1rem; font-weight: 700;
+      color: var(--teal);
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      margin-bottom: 20px;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .card-title i { font-size: .85rem; }
+
+    /* ── INFO ROW ── */
+    .info-row {
+      display: flex;
+      padding: 12px 0;
+      border-bottom: 1px solid rgba(255,255,255,.04);
+    }
+    .info-row:last-child { border-bottom: none; padding-bottom: 0; }
+    .info-label {
+      flex: 0 0 150px;
+      font-size: .78rem; font-weight: 500;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: .5px;
+      padding-top: 2px;
+    }
+    .info-val { flex: 1; font-size: .92rem; line-height: 1.5; }
+    .info-val.highlight { color: var(--teal); font-weight: 600; }
+    .info-val.pink { color: var(--pink); font-weight: 600; }
+
+    /* ── BLOOD GROUP BADGE ── */
+    .blood-badge {
+      display: inline-block;
+      background: rgba(255,79,123,.1);
+      border: 1px solid rgba(255,79,123,.25);
+      color: var(--pink);
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: 1.1rem;
+      padding: 4px 14px;
+      border-radius: 8px;
+    }
+
+    /* ── MEDICATIONS ── */
+    .med-text {
+      background: rgba(0,0,0,.2);
+      border-radius: 10px;
+      padding: 14px;
+      font-size: .88rem;
+      line-height: 1.7;
+      color: var(--text);
+      white-space: pre-line;
+    }
+
+    /* ── SIDE PANEL ── */
+    .side-panel { }
+
+    /* ── VITAL STATUS CARD ── */
+    .vitals-live {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      padding: 24px;
+      margin-bottom: 20px;
+    }
+    .vitals-live .live-label {
+      display: flex; align-items: center; gap: 7px;
+      font-size: .75rem; font-weight: 700;
+      letter-spacing: 1.5px; text-transform: uppercase;
+      color: var(--teal);
+      margin-bottom: 16px;
+    }
+    .live-dot {
+      width: 7px; height: 7px; border-radius: 50%;
+      background: var(--teal); animation: blink 1.4s infinite;
+    }
+    @keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+
+    .vital-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 10px 0;
+      border-bottom: 1px solid rgba(255,255,255,.04);
+    }
+    .vital-row:last-child { border-bottom: none; }
+    .vr-left { display: flex; align-items: center; gap: 10px; }
+    .vr-icon {
+      width: 34px; height: 34px;
+      border-radius: 9px;
+      background: rgba(0,212,200,.08);
+      display: flex; align-items: center; justify-content: center;
+      color: var(--teal); font-size: .85rem;
+    }
+    .vr-name { font-size: .82rem; color: var(--muted); }
+    .vr-val  { font-family: 'Syne', sans-serif; font-size: 1.1rem; font-weight: 700; }
+
+    /* ── QR / ID CARD ── */
+    .id-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      padding: 24px;
+      text-align: center;
+    }
+    .id-avatar-lg {
+      width: 70px; height: 70px;
+      border-radius: 18px;
+      margin: 0 auto 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Syne', sans-serif;
+      font-size: 1.6rem; font-weight: 800;
+    }
+    .id-name { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 1rem; }
+    .id-sub  { font-size: .8rem; color: var(--muted); margin-top: 4px; margin-bottom: 16px; }
+    .id-row  { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; }
+    .id-chip {
+      background: rgba(0,0,0,.2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: .78rem;
+    }
+    .id-chip span { color: var(--muted); }
+
+    /* ── DASHBOARD SECTION ── */
+    .hygeia-launch {
+      background: linear-gradient(135deg, rgba(0,212,200,.05), rgba(0,169,158,.03));
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      padding: 28px;
+      margin-top: 20px;
+      text-align: center;
+    }
+    .hygeia-launch h3 {
+      font-family: 'Syne', sans-serif;
+      font-size: 1rem; font-weight: 700;
+      margin-bottom: 8px;
+    }
+    .hygeia-launch p {
+      font-size: .82rem; color: var(--muted);
+      margin-bottom: 20px; line-height: 1.5;
+    }
+
+    /* ── LOADING ── */
+    .page-loader {
+      display: flex; align-items: center; justify-content: center;
+      min-height: 60vh;
+      flex-direction: column; gap: 16px;
+      color: var(--muted);
+    }
+    .spinner { width: 40px; height: 40px; border: 3px solid var(--border); border-top-color: var(--teal); border-radius: 50%; animation: spin .8s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── NOT FOUND ── */
+    .not-found {
+      text-align: center; padding: 80px 20px;
+      color: var(--muted);
+    }
+    .not-found i { font-size: 3rem; margin-bottom: 16px; opacity: .3; display: block; }
+
+    /* ── CONFIRM MODAL ── */
+    .confirm-overlay {
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,.7);
+      backdrop-filter: blur(8px);
+      z-index: 500;
+      display: none;
+      align-items: center; justify-content: center;
+    }
+    .confirm-overlay.open { display: flex; }
+    .confirm-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 36px;
+      max-width: 380px; width: 90%;
+      text-align: center;
+      animation: modalIn .3s ease;
+    }
+    @keyframes modalIn { from{opacity:0;transform:scale(.95)} to{opacity:1;transform:scale(1)} }
+    .confirm-box h3 { font-family: 'Syne', sans-serif; font-size: 1.2rem; margin-bottom: 12px; }
+    .confirm-box p  { color: var(--muted); font-size: .9rem; margin-bottom: 24px; }
+    .confirm-btns   { display: flex; gap: 12px; justify-content: center; }
+
+    /* ── TOAST ── */
+    #toast {
+      position: fixed; bottom: 28px; right: 28px;
+      background: var(--teal); color: #080e1a;
+      font-weight: 600; padding: 14px 22px;
+      border-radius: 12px; font-size: .9rem;
+      z-index: 9999;
+      transform: translateY(80px); opacity: 0;
+      transition: all .35s;
+      box-shadow: 0 8px 30px rgba(0,212,200,.35);
+    }
+    #toast.show { transform: translateY(0); opacity: 1; }
+    #toast.error { background: var(--pink); box-shadow: 0 8px 30px rgba(255,79,123,.35); color: #fff; }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <button class="nav-back" onclick="window.location.href='patients.html'">
+    <i class="fas fa-arrow-left"></i> All Patients
+  </button>
+  <div class="nav-logo">HYGEIA</div>
+  <div style="width:120px"></div>
+</nav>
+
+<!-- LOADING STATE -->
+<div id="page-content">
+  <div class="page-loader">
+    <div class="spinner"></div>
+    <div>Loading patient profile…</div>
+  </div>
+</div>
+
+<!-- CONFIRM DELETE -->
+<div class="confirm-overlay" id="confirm-overlay">
+  <div class="confirm-box">
+    <h3>Remove Patient?</h3>
+    <p>This will permanently delete this patient's profile. This action cannot be undone.</p>
+    <div class="confirm-btns">
+      <button class="btn btn-ghost" onclick="closeConfirm()">Cancel</button>
+      <button class="btn btn-danger" id="confirm-delete-btn">Delete</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<!-- Firebase -->
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-app.js";
+  import {
+    getFirestore, doc, getDoc, deleteDoc,
+    collection, onSnapshot
+  } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "REPLACE_WITH_YOUR_API_KEY",
+    authDomain: "REPLACE_WITH_YOUR_PROJECT_ID.firebaseapp.com",
+    projectId: "REPLACE_WITH_YOUR_PROJECT_ID",
+    storageBucket: "REPLACE_WITH_YOUR_PROJECT_ID.firebasestorage.app",
+    messagingSenderId: "REPLACE_WITH_YOUR_SENDER_ID",
+    appId: "REPLACE_WITH_YOUR_APP_ID"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db  = getFirestore(app);
+
+  // ── Get patient ID from URL ──
+  const params = new URLSearchParams(window.location.search);
+  const patientId = params.get('id');
+
+  if (!patientId) {
+    renderNotFound();
+  } else {
+    loadPatientAndVitals(patientId);
+  }
+
+  async function loadPatientAndVitals(id) {
+    try {
+      const snap = await getDoc(doc(db, "patients", id));
+      if (!snap.exists()) { renderNotFound(); return; }
+      const pData = { id: snap.id, ...snap.data() };
+      renderProfile(pData);
+      
+      // Map patient to device and start listener
+      const deviceId = pData.deviceId || "unit_01";
+      startVitalsListener(deviceId);
+    } catch(e) {
+      console.error(e);
+      renderNotFound();
+    }
+  }
+
+  function calcAge(dob) {
+    if (!dob) return null;
+    const b = new Date(dob), now = new Date();
+    let a = now.getFullYear() - b.getFullYear();
+    if (now < new Date(now.getFullYear(), b.getMonth(), b.getDate())) a--;
+    return a;
+  }
+
+  function avatarClass(g) {
+    return g === 'Female' ? 'avatar-F' : g === 'Male' ? 'avatar-M' : 'avatar-O';
+  }
+  function initials(name) {
+    return (name||'?').trim().split(' ').map(w=>w[0]).slice(0,2).join('').toUpperCase();
+  }
+
+  function renderProfile(p) {
+    const age = calcAge(p.dob);
+    const avCls = avatarClass(p.gender);
+    const ini   = initials(p.name);
+    const dobStr = p.dob ? new Date(p.dob).toLocaleDateString('en-GB',{year:'numeric',month:'long',day:'numeric'}) : '—';
+    const admStr = p.admissionDate ? new Date(p.admissionDate).toLocaleDateString('en-GB',{year:'numeric',month:'long',day:'numeric'}) : '—';
+    const genderIcon = p.gender === 'Female' ? 'fa-venus' : p.gender === 'Male' ? 'fa-mars' : 'fa-genderless';
+
+    document.title = `${p.name} — HYGEIA 3.0`;
+
+    document.getElementById('page-content').innerHTML = `
+    <!-- HERO -->
+    <div class="profile-hero">
+      <div class="profile-header">
+        <div class="profile-avatar ${avCls}">${ini}</div>
+        <div class="profile-info">
+          <div class="profile-name">${p.name}</div>
+          <div class="profile-meta">
+            <span><i class="fas ${genderIcon}"></i> ${p.gender || '—'}</span>
+            ${age !== null ? `<span><i class="fas fa-birthday-cake"></i> ${age} years old</span>` : ''}
+            <span><i class="fas fa-door-open"></i> ${p.room || 'No room assigned'}</span>
+            <span><i class="fas fa-calendar-plus"></i> Admitted ${admStr}</span>
+          </div>
+          ${p.condition ? `<div class="profile-condition"><i class="fas fa-stethoscope"></i>${p.condition}</div>` : ''}
+        </div>
+        <div class="profile-actions">
+          <button class="btn btn-danger" onclick="openConfirm('${p.id}')">
+            <i class="fas fa-trash-alt"></i> Remove
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- CONTENT GRID -->
+    <div class="content">
+      <!-- LEFT -->
+      <div class="left-col">
+        <div class="info-card">
+          <div class="card-title"><i class="fas fa-id-card"></i> Personal Details</div>
+          <div class="info-row">
+            <div class="info-label">Full Name</div>
+            <div class="info-val">${p.name}</div>
+          </div>
+          <div class="info-row">
+            <div class="info-label">Date of Birth</div>
+            <div class="info-val">${dobStr} ${age !== null ? `<span style="color:var(--muted)">(${age} yrs)</span>` : ''}</div>
+          </div>
+          <div class="info-row">
+            <div class="info-label">Gender</div>
+            <div class="info-val"><i class="fas ${genderIcon}" style="color:var(--teal);margin-right:6px"></i>${p.gender || '—'}</div>
+          </div>
+          <div class="info-row">
+            <div class="info-label">Blood Group</div>
+            <div class="info-val"><span class="blood-badge">${p.bloodGroup || '—'}</span></div>
+          </div>
+          <div class="info-row">
+            <div class="info-label">Room / Bed</div>
+            <div class="info-val highlight">${p.room || '—'}</div>
+          </div>
+          <div class="info-row">
+            <div class="info-label">Admitted</div>
+            <div class="info-val">${admStr}</div>
+          </div>
+        </div>
+
+        <div class="info-card" style="margin-top:20px">
+          <div class="card-title"><i class="fas fa-notes-medical"></i> Medical Information</div>
+          <div class="info-row">
+            <div class="info-label">Condition</div>
+            <div class="info-val">${p.condition || '—'}</div>
+          </div>
+          <div class="info-row">
+            <div class="info-label">Allergies</div>
+            <div class="info-val pink">${p.allergies || 'None recorded'}</div>
+          </div>
+          <div class="info-row">
+            <div class="info-label">Notes</div>
+            <div class="info-val">${p.notes || '—'}</div>
+          </div>
+          ${p.medications ? `
+          <div style="margin-top:16px">
+            <div class="info-label" style="margin-bottom:10px">Current Medications</div>
+            <div class="med-text">${p.medications}</div>
+          </div>` : ''}
+        </div>
+
+        <div class="info-card" style="margin-top:20px">
+          <div class="card-title"><i class="fas fa-phone-alt"></i> Emergency Contact</div>
+          <div class="info-row">
+            <div class="info-label">Name</div>
+            <div class="info-val">${p.ecName || '—'}</div>
+          </div>
+          <div class="info-row">
+            <div class="info-label">Relationship</div>
+            <div class="info-val">${p.ecRelation || '—'}</div>
+          </div>
+          <div class="info-row">
+            <div class="info-label">Phone</div>
+            <div class="info-val highlight">
+              ${p.ecPhone ? `<a href="tel:${p.ecPhone}" style="color:var(--teal);text-decoration:none">${p.ecPhone}</a>` : '—'}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT -->
+      <div class="side-panel">
+        <!-- Live Vitals -->
+        <div class="vitals-live">
+          <div class="live-label"><div class="live-dot"></div>Live Device Vitals</div>
+          <div class="vital-row">
+            <div class="vr-left">
+              <div class="vr-icon"><i class="fas fa-heart" style="color:var(--pink)"></i></div>
+              <div class="vr-name">Heart Rate</div>
+            </div>
+            <div class="vr-val"><span id="live-bpm">—</span> <span style="font-size:.7rem;color:var(--muted)">BPM</span></div>
+          </div>
+          <div class="vital-row">
+            <div class="vr-left">
+              <div class="vr-icon"><i class="fas fa-lungs"></i></div>
+              <div class="vr-name">SpO₂</div>
+            </div>
+            <div class="vr-val"><span id="live-spo2">—</span> <span style="font-size:.7rem;color:var(--muted)">%</span></div>
+          </div>
+          <div class="vital-row">
+            <div class="vr-left">
+              <div class="vr-icon"><i class="fas fa-thermometer-half"></i></div>
+              <div class="vr-name">Temperature</div>
+            </div>
+            <div class="vr-val"><span id="live-temp">—</span> <span style="font-size:.7rem;color:var(--muted)">°C</span></div>
+          </div>
+          <div style="margin-top:14px;padding-top:14px;border-top:1px solid var(--border);font-size:.75rem;color:var(--muted);text-align:center">
+            <i class="fas fa-clock" style="margin-right:4px"></i>Updated: <span id="live-ts">—</span>
+          </div>
+        </div>
+
+        <!-- Patient ID Card -->
+        <div class="id-card">
+          <div class="id-avatar-lg ${avCls}">${ini}</div>
+          <div class="id-name">${p.name}</div>
+          <div class="id-sub">Patient ID: <code style="color:var(--teal);font-size:.78rem">${p.id.slice(0,12)}…</code></div>
+          <div class="id-row">
+            <div class="id-chip"><span>Blood</span> ${p.bloodGroup || '—'}</div>
+            <div class="id-chip"><span>Age</span> ${age !== null ? age : '—'}</div>
+            <div class="id-chip"><span>Room</span> ${p.room || '—'}</div>
+          </div>
+        </div>
+
+        <!-- Hygeia Dashboard Launch -->
+        <div class="hygeia-launch">
+          <h3><i class="fas fa-heartbeat" style="color:var(--teal);margin-right:6px"></i>Patient Dashboard</h3>
+          <p>Access real-time vitals monitoring, medication scheduling, and health analytics for this patient.</p>
+          <button class="btn-hygeia" onclick="window.location.href='index.html?id=${p.id}'">
+            <div class="btn-pulse"></div>
+            Open HYGEIA Dashboard
+            <i class="fas fa-arrow-right"></i>
+          </button>
+        </div>
+      </div>
+    </div>`;
+  }
+
+  function renderNotFound() {
+    document.getElementById('page-content').innerHTML = `
+    <div class="not-found">
+      <i class="fas fa-user-slash"></i>
+      <h2 style="margin-bottom:12px">Patient Not Found</h2>
+      <p style="color:var(--muted);margin-bottom:24px">This profile may have been removed or the link is invalid.</p>
+      <button class="btn btn-teal" onclick="window.location.href='patients.html'">
+        <i class="fas fa-arrow-left"></i> Back to Patients
+      </button>
+    </div>`;
+  }
+
+  // ── Live vitals listener ──
+  function startVitalsListener(deviceId) {
+    onSnapshot(doc(db, "devices", deviceId, "iot", "vitals"), snap => {
+      if (!snap.exists()) return;
+      const data = snap.data();
+      const bpmEl  = document.getElementById('live-bpm');
+      const spo2El = document.getElementById('live-spo2');
+      const tempEl = document.getElementById('live-temp');
+      const tsEl   = document.getElementById('live-ts');
+      if (bpmEl)  bpmEl.textContent  = data.heartRate  ? data.heartRate.toFixed(0)   : '—';
+      if (spo2El) spo2El.textContent = data.spo2       ? data.spo2.toFixed(0)         : '—';
+      if (tempEl) tempEl.textContent = data.temperature ? data.temperature.toFixed(1) : '—';
+      if (tsEl && data.timestamp) {
+        tsEl.textContent = new Date(Number(data.timestamp)*1000).toLocaleTimeString('en-US', {timeZone:'Asia/Colombo'});
+      }
+    });
+  }
+
+  // ── Delete ──
+  window.openConfirm = function(id) {
+    document.getElementById('confirm-overlay').classList.add('open');
+    document.getElementById('confirm-delete-btn').onclick = async () => {
+      await deleteDoc(doc(db, "patients", id));
+      showToast('Patient removed.');
+      setTimeout(() => window.location.href='patients.html', 1500);
+    };
+  };
+  window.closeConfirm = function() {
+    document.getElementById('confirm-overlay').classList.remove('open');
+  };
+
+  function showToast(msg, isError=false) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.className = 'show' + (isError ? ' error' : '');
+    setTimeout(() => t.className = '', 3000);
+  }
+</script>
+</body>
+</html>

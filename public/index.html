@@ -1,0 +1,908 @@
+<!-- public/index.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Patient Dashboard | HYGEIA 3.0</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #0f766e;
+            --secondary-color: #14b8a6;
+            --accent-color: #ef4444;
+            --bg-color: #f8fafc;
+            --card-bg: #ffffff;
+            --text-color: #1e293b;
+            --shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: var(--bg-color);
+            margin: 0;
+            min-height: 100vh;
+            color: var(--text-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 900px;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            animation: fadeInDown 1s ease-out;
+        }
+
+        h1 {
+            color: #334155;
+            font-weight: 600;
+            font-size: 2.5rem;
+            margin: 0;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        h1 i { margin-right: 10px; }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+        }
+
+        @media (min-width: 768px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        .card {
+            background: var(--card-bg);
+            backdrop-filter: blur(4px);
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: var(--shadow);
+            border: 1px solid #e2e8f0;
+            transition: transform 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        h2 {
+            color: var(--text-color);
+            border-bottom: 2px solid #f1f5f9;
+            padding-bottom: 10px;
+            margin-top: 0;
+            font-size: 1.5rem;
+        }
+
+        /* Vitals Styling */
+        .vitals-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .vital-item {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: inset 0 2px 5px rgba(0,0,0,0.05);
+        }
+
+        .vital-icon {
+            font-size: 1.5rem;
+            color: var(--primary-color);
+            margin-bottom: 5px;
+        }
+
+        .vital-value {
+            font-size: 1.8rem;
+            font-weight: 600;
+            color: #333;
+            display: block;
+        }
+
+        .vital-label {
+            font-size: 0.85rem;
+            color: #666;
+        }
+
+        .heart-beat {
+            animation: pulse 1s infinite;
+            color: var(--accent-color);
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+            100% { transform: scale(1); }
+        }
+
+        .message-box {
+            background: #f1f5f9;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 15px;
+            border-left: 5px solid var(--secondary-color);
+            font-size: 0.9rem;
+        }
+
+        .timestamp {
+            text-align: right;
+            font-size: 0.8rem;
+            color: #888;
+            margin-top: 10px;
+        }
+
+        /* Scheduler Styling */
+        .scheduler-controls {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: 1px solid transparent;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            flex: 1;
+            text-transform: uppercase;
+            font-size: 0.8rem;
+            letter-spacing: 1px;
+        }
+
+        .btn-primary {
+            background: #0f172a;
+            color: white;
+        }
+
+        .btn-danger {
+            background: transparent;
+            border-color: #fee2e2;
+            color: var(--accent-color);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+        }
+
+        #slots {
+            max-height: 300px;
+            overflow-y: auto;
+            padding-right: 5px;
+        }
+
+        .slot-row {
+            display: flex;
+            align-items: center;
+            background: white;
+            padding: 10px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(-20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .slot-row label {
+            font-weight: 600;
+            margin-right: 10px;
+            color: var(--primary-color);
+        }
+
+        .slot-row input {
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            width: 120px;
+            margin-right: 10px;
+            text-align: center;
+            font-family: inherit;
+        }
+
+        .slot-row input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+
+        .remove-btn {
+            background: none;
+            border: none;
+            color: #ff6b6b;
+            cursor: pointer;
+            font-size: 1.2rem;
+            margin-left: auto;
+            transition: color 0.3s;
+        }
+
+        .remove-btn:hover {
+            color: #d32f2f;
+        }
+        
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Status Badges & Stopwatch */
+        .status-badge {
+            padding: 4px 8px; border-radius: 12px; font-size: 0.75rem; font-weight: 600; margin-left: 10px; display: none;
+        }
+        .status-Scheduled { background: #fff3cd; color: #856404; display: inline-block; }
+        .status-Running { background: #cce5ff; color: #004085; display: inline-block; animation: pulse 1s infinite; }
+        .status-Done { background: #d4edda; color: #155724; display: inline-block; }
+        .status-Expired { background: #f8d7da; color: #721c24; display: inline-block; }
+        
+        .stopwatch-display {
+            font-size: 2.5rem; font-weight: 600; text-align: center; margin: 15px 0;
+            color: var(--text-color); font-family: 'Courier New', monospace; letter-spacing: 2px;
+        }
+
+        /* Progress Bars for Vitals */
+        .progress-bg {
+            background: #e9ecef;
+            border-radius: 8px;
+            height: 8px;
+            width: 100%;
+            margin-top: 10px;
+            overflow: hidden;
+        }
+        .progress-fill {
+            height: 100%;
+            border-radius: 8px;
+            transition: width 0.5s ease, background-color 0.3s ease;
+        }
+
+        /* Online/Offline Status Indicators */
+        .connection-status {
+            font-size: 0.8rem;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-weight: 600;
+            float: right;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .status-online { background-color: #d1e7dd; color: #0f5132; border: 1px solid #badbcc; }
+        .status-offline { background-color: #f8d7da; color: #842029; border: 1px solid #f5c2c7; }
+        .status-dot { height: 8px; width: 8px; border-radius: 50%; display: inline-block; }
+        .dot-online { background-color: #198754; }
+        .dot-offline { background-color: #dc3545; }
+
+        .breadcrumb {
+            margin-bottom: 20px;
+            font-size: 0.9rem;
+            color: #64748b;
+        }
+
+        /* Dropdown Styling */
+        .filter-select {
+            padding: 12px 16px;
+            background: var(--card-bg);
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            color: var(--text-color);
+            font-family: inherit;
+            font-size: 0.9rem;
+            cursor: pointer;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        /* Device Modal Styling */
+        .device-modal-overlay {
+            position: fixed; inset: 0; background: rgba(0,0,0,0.7); backdrop-filter: blur(8px);
+            z-index: 1000; display: none; align-items: center; justify-content: center; padding: 20px;
+        }
+        .device-modal-overlay.open { display: flex; }
+        .device-modal {
+            background: var(--card-bg); border-radius: 20px; width: 100%; max-width: 400px;
+            padding: 30px; box-shadow: var(--shadow); position: relative; animation: modalIn 0.3s ease;
+        }
+        .device-list { margin-top: 20px; display: flex; flex-direction: column; gap: 10px; max-height: 300px; overflow-y: auto; }
+        .device-option {
+            padding: 15px; border: 1px solid #e2e8f0; border-radius: 12px; cursor: pointer;
+            display: flex; align-items: center; justify-content: space-between; transition: all 0.2s;
+        }
+        .device-option:hover { border-color: var(--primary-color); background: rgba(15, 118, 110, 0.05); }
+        .device-option.active { border-color: var(--primary-color); background: rgba(15, 118, 110, 0.1); font-weight: 600; }
+        .device-modal h3 { margin-top: 0; font-family: inherit; color: var(--text-color); }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <div class="breadcrumb">
+            <a href="patients.html" style="text-decoration:none;color:var(--primary-color)">Patients</a> / <span id="patient-name-bread">Loading...</span>
+        </div>
+        <h1><i class="fas fa-heartbeat"></i> <span id="patient-name-header">Patient</span> Dashboard</h1>
+        <div style="margin-top:14px">
+            <a href="patients.html" style="
+                display:inline-flex;align-items:center;gap:8px;
+                text-decoration:none;
+                background:rgba(0,128,128,.08);
+                border:1px solid rgba(0,128,128,.25);
+                color:#008080;
+                padding:8px 18px;
+                border-radius:30px;
+                font-size:.82rem;
+                font-weight:600;
+                transition:all .2s;
+            " onmouseover="this.style.background='rgba(0,128,128,.15)'"
+               onmouseout="this.style.background='rgba(0,128,128,.08)'">
+                <i class="fas fa-arrow-left"></i> Patient Management
+            </a>
+        </div>
+    </header>
+
+    <div class="dashboard-grid">
+        <!-- Vitals Section -->
+        <div class="card">
+            <h2><i class="fas fa-user-md"></i> Patient Vitals <span id="glove-status" class="connection-status status-offline"><span class="status-dot dot-offline"></span> Offline</span></h2>
+            <div class="vitals-grid">
+                <div class="vital-item">
+                    <div class="vital-icon heart-beat"><i class="fas fa-heart"></i></div>
+                    <span id="bpm" class="vital-value">--</span>
+                    <span class="vital-label">BPM</span>
+                    <div class="progress-bg"><div id="bpm-bar" class="progress-fill" style="width: 0%"></div></div>
+                </div>
+                <div class="vital-item">
+                    <div class="vital-icon"><i class="fas fa-lungs"></i></div>
+                    <span id="spo2" class="vital-value">--</span>
+                    <span class="vital-label">SpO2 %</span>
+                    <div class="progress-bg"><div id="spo2-bar" class="progress-fill" style="width: 0%"></div></div>
+                </div>
+                <div class="vital-item">
+                    <div class="vital-icon"><i class="fas fa-thermometer-half"></i></div>
+                    <span id="temp" class="vital-value">--</span>
+                    <span class="vital-label">Temp °C</span>
+                    <div class="progress-bg"><div id="temp-bar" class="progress-fill" style="width: 0%"></div></div>
+                </div>
+                <div class="vital-item">
+                    <div class="vital-icon"><i class="fas fa-fingerprint"></i></div>
+                    <span id="fingerStatus" class="vital-value" style="font-size: 1rem; padding-top: 5px;">--</span>
+                    <span class="vital-label">Sensor</span>
+                </div>
+            </div>
+            
+            <div class="message-box">
+                <strong><i class="fas fa-envelope"></i> Last Message:</strong>
+                <div id="msg" style="margin-top: 5px;">--</div>
+            </div>
+            <div class="timestamp">
+                <i class="far fa-clock"></i> Updated: <span id="timestamp">--</span>
+            </div>
+            <div style="margin-top: 15px;">
+                <button class="btn btn-primary" onclick="downloadCSV()"><i class="fas fa-file-csv"></i> Export CSV</button>
+            </div>
+        </div>
+
+        <!-- Medicine Schedule Section -->
+        <div class="card">
+            <h2><i class="fas fa-pills"></i> Medicine Scheduler <span id="dispenser-status" class="connection-status status-offline"><span class="status-dot dot-offline"></span> Offline</span></h2>
+
+            <!-- Stopwatch Display -->
+            <div id="stopwatchDisplay" class="stopwatch-display">--:--:--</div>
+            
+            <div class="scheduler-controls">
+                <button class="btn btn-primary" onclick="addSlot()"><i class="fas fa-plus"></i> Add Slot</button>
+                <button class="btn btn-primary" onclick="saveSchedule()"><i class="fas fa-save"></i> Save</button>
+            </div>
+            
+            <div id="slots">
+                <!-- Slots will be injected here -->
+            </div>
+
+            <div style="margin-top: 20px; border-top: 1px solid #eee; padding-top: 20px;">
+                <button class="btn btn-danger" onclick="triggerManual()" style="width: 100%"><i class="fas fa-exclamation-triangle"></i> Emergency Dispense</button>
+            </div>
+        </div>
+
+        <!-- Device Selection Section -->
+        <div class="card" style="grid-column: 1 / -1;">
+            <h2><i class="fas fa-microchip"></i> System Configuration</h2>
+            <div style="display: flex; align-items: center; gap: 30px; flex-wrap: wrap; padding: 10px 0;">
+                <div style="flex: 1; min-width: 300px; display: flex; align-items: center; gap: 15px;">
+                    <label style="font-size: 0.9rem; color: var(--text-color); font-weight: 600; white-space: nowrap;">Available Units:</label>
+                    <button id="open-device-modal" class="btn btn-primary" style="flex: 1; min-height: 55px; display: flex; justify-content: space-between; align-items: center; padding: 0 20px;">
+                        <span id="current-unit-display">Unit 1</span>
+                        <i class="fas fa-chevron-right"></i>
+                    </button>
+                </div>
+                <div style="flex: 1.5;">
+                    <p style="font-size: 0.85rem; color: var(--muted); margin: 0;">Select the hardware unit assigned to this patient. The dashboard will automatically reconnect to the selected unit's live data stream.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Device Selection Modal -->
+<div class="device-modal-overlay" id="device-modal-overlay" onclick="if(event.target === this) closeDeviceModal()">
+    <div class="device-modal">
+        <button class="remove-btn" onclick="closeDeviceModal()" style="position:absolute; top:15px; right:15px;"><i class="fas fa-times"></i></button>
+        <h3>Select Hardware Unit</h3>
+        <p style="font-size: 0.85rem; color: var(--muted);">Choose the unit to assign to this patient.</p>
+        <div class="device-list" id="device-list">
+            <!-- Populated via JS -->
+        </div>
+    </div>
+</div>
+
+<!-- Firebase SDKs -->
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-app.js";
+    import { getAuth, signInWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-auth.js";
+    import { getFirestore, doc, onSnapshot, setDoc, updateDoc, collection, getDocs, query, orderBy, addDoc, limit, deleteDoc, serverTimestamp, getCountFromServer } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+        apiKey: "REPLACE_WITH_YOUR_API_KEY",
+        authDomain: "REPLACE_WITH_YOUR_PROJECT_ID.firebaseapp.com",
+        databaseURL: "https://REPLACE_WITH_YOUR_PROJECT_ID-default-rtdb.firebaseio.com",
+        projectId: "REPLACE_WITH_YOUR_PROJECT_ID",
+        storageBucket: "REPLACE_WITH_YOUR_PROJECT_ID.firebasestorage.app",
+        messagingSenderId: "REPLACE_WITH_YOUR_SENDER_ID",
+        appId: "REPLACE_WITH_YOUR_APP_ID"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const auth = getAuth(app);
+
+    // Define global functions at the very start of the module
+    const HISTORY_SAVE_INTERVAL = 5 * 60 * 1000; // 5 Minutes in milliseconds
+    let lastHistorySaveWallTime = 0;
+    window.isUserEditingSchedule = false;
+    window.isPruning = false;
+    window.priorityActionActive = false; // Priority Lock for Medicine Commands
+    window.saveSchedule = async () => { await performSave(); };
+    window.triggerManual = async () => { await performTrigger(); };
+    window.downloadCSV = async () => { await performDownload(); };
+    window.closeDeviceModal = () => { document.getElementById('device-modal-overlay').classList.remove('open'); };
+    window.openDeviceModal = () => { document.getElementById('device-modal-overlay').classList.add('open'); };
+
+    document.getElementById('open-device-modal').onclick = window.openDeviceModal;
+    
+    const TOTAL_UNITS = 10;
+
+    function renderDeviceList() {
+        const list = document.getElementById('device-list');
+        if (!list) return;
+        list.innerHTML = '';
+        
+        for (let i = 1; i <= TOTAL_UNITS; i++) {
+            const id = i < 10 ? `unit_0${i}` : `unit_${i}`;
+            const div = document.createElement('div');
+            const isActive = id === currentDeviceId;
+            div.className = `device-option ${isActive ? 'active' : ''}`;
+            div.innerHTML = `
+                <span>Unit ${i}</span>
+                ${isActive ? '<i class="fas fa-check-circle" style="color:var(--primary-color)"></i>' : '<i class="far fa-circle"></i>'}
+            `;
+            div.onclick = () => selectDevice(id);
+            list.appendChild(div);
+        }
+        document.getElementById('current-unit-display').innerText = currentDeviceId.replace('unit_0', 'Unit ').replace('unit_', 'Unit ');
+    }
+
+    async function selectDevice(newId) {
+        if (newId === currentDeviceId) { window.closeDeviceModal(); return; }
+        try {
+            await updateDoc(doc(db, "patients", patientId), { deviceId: newId });
+            window.location.reload(); 
+        } catch (err) {
+            alert("Failed to update device link: " + err.message);
+        }
+    }
+
+    let currentDeviceId = "unit_01";
+    // --- Identify Patient ---
+    const params = new URLSearchParams(window.location.search);
+    const patientId = params.get('id');
+
+    if (!patientId) {
+        alert("No Patient ID provided. Returning to management.");
+        window.location.href = "patients.html";
+    }
+
+    // addSlot is defined at module scope so it is available immediately
+    // when the "Add Slot" button is clicked, before IoT listeners initialise.
+    const slotsDiv = document.getElementById('slots');
+
+    window.addSlot = (timeVal = '') => {
+        // Mark the schedule as user-edited so incoming Firestore snapshots
+        // do not overwrite the row the user is currently building.
+        if (!timeVal) window.isUserEditingSchedule = true;
+        const div = document.createElement('div');
+        div.className = 'slot-row';
+        div.innerHTML = `
+            <label><i class="far fa-clock"></i> Time:</label>
+            <input type="time" class="time-input" value="${timeVal}" oninput="window.isUserEditingSchedule = true">
+            <span class="status-badge"></span>
+            <button class="remove-btn" onclick="this.parentElement.remove(); window.isUserEditingSchedule = true" title="Remove Slot"><i class="fas fa-trash-alt"></i></button>
+        `;
+        slotsDiv.appendChild(div);
+    };
+
+    // Authenticate with Firebase using the configured credentials, then load data.
+    signInWithEmailAndPassword(auth, "USER_EMAIL", "USER_PASSWORD")
+    .then(() => {
+        
+        renderDeviceList(); 
+
+        // Fetch Patient Info for UI
+        onSnapshot(doc(db, "patients", patientId), (snap) => {
+            if (snap.exists()) {
+                const p = snap.data();
+                document.getElementById('patient-name-bread').innerText = p.name;
+                document.getElementById('patient-name-header').innerText = (p.name ? p.name.split(' ')[0] : "Patient") + "'s";
+                
+                // Decouple IoT from Patient - Use deviceId mapping
+                currentDeviceId = p.deviceId || "unit_01";
+                renderDeviceList(); 
+                initIoTListeners(currentDeviceId);
+            }
+        });
+    }).catch((error) => {
+        console.error("HYGEIA Auth Failed: ", error.message);
+        alert("System Access Error: Please check internet connection.");
+    });
+
+    let lastGloveTs = 0;
+    let lastDispenserTs = 0;
+    let currentSlotStatuses = [];
+    let listenersInitialized = false;
+
+    // Unsubscribe handles — module-scoped so refreshSchedulerListeners()
+    // can tear down and rebuild them from save / trigger / emergency.
+    let unsubDispenser = null;
+    let unsubSchedule  = null;
+
+    // Lifted to module scope so refreshSchedulerListeners() can call it.
+    function updateSlotBadges() {
+        const rows = document.querySelectorAll('.slot-row');
+        rows.forEach((row, index) => {
+            if (index < currentSlotStatuses.length) {
+                const status = currentSlotStatuses[index];
+                const badge  = row.querySelector('.status-badge');
+                if (badge) {
+                    badge.className     = 'status-badge status-' + status;
+                    badge.innerText     = status === 'None' ? '' : status;
+                    badge.style.display = status === 'None' ? 'none' : 'inline-block';
+                }
+            }
+        });
+    }
+
+    // =========================================================
+    // refreshSchedulerListeners  —  the "soft Shift+F5" fix.
+    //
+    // Observation: Shift+F5 then Emergency Trigger sent signals
+    // instantly because a fresh page has a clean Firestore
+    // WebSocket with zero write backlog.  This function replicates
+    // that behaviour on demand:
+    //   1. Unsubscribe old dispenser & schedule listeners  — clears
+    //      stale subscription state + backlog pressure from vitals.
+    //   2. Re-subscribe fresh  — Firestore serves the latest cached
+    //      snapshot in milliseconds, then streams changes on a clean
+    //      path unaffected by history write traffic.
+    //
+    // Called: initial IoT setup, after Save, after Trigger,
+    //         and after Emergency Dispense.
+    // =========================================================
+    function refreshSchedulerListeners(deviceId) {
+        if (unsubDispenser) { unsubDispenser(); unsubDispenser = null; }
+        if (unsubSchedule)  { unsubSchedule();  unsubSchedule  = null; }
+
+        // Fresh dispenser listener — clock display + slot-status badges
+        unsubDispenser = onSnapshot(doc(db, "devices", deviceId, "iot", "dispenser"), (docSnap) => {
+            if (!docSnap.exists()) return;
+            const data      = docSnap.data();
+            const tsVal     = Number(data.timestamp);
+            const browserNow = Date.now() / 1000;
+
+            if (tsVal > 1600000000 && (browserNow - tsVal) < 300) {
+                lastDispenserTs = Date.now();
+            } else {
+                lastDispenserTs = 0;
+            }
+
+            const stopwatchEl = document.getElementById('stopwatchDisplay');
+            if (stopwatchEl) {
+                stopwatchEl.innerText   = data.deviceTime || "--:--:--";
+                stopwatchEl.style.color = 'var(--text-color)';
+            }
+
+            if (data.slotStatus) {
+                currentSlotStatuses = data.slotStatus.split(',');
+                updateSlotBadges();
+            }
+        });
+
+        // Fresh schedule listener — slot rows + config
+        unsubSchedule = onSnapshot(doc(db, "devices", deviceId, "iot", "schedule"), (docSnap) => {
+            if (!docSnap.exists()) return;
+            const data = docSnap.data();
+            if (data.config && !window.isUserEditingSchedule) {
+                slotsDiv.innerHTML = "";
+                data.config.split(',').forEach(part => {
+                    if (part.includes('-')) {
+                        const [, timeStr] = part.split('-');
+                        window.addSlot(timeStr);
+                    }
+                });
+                updateSlotBadges();
+            }
+        });
+    }
+
+    // Sets up real-time Firestore listeners for vitals, dispenser status,
+    // and the medicine schedule for the given device ID.
+    function initIoTListeners(deviceId) {
+        if (listenersInitialized) return;
+        listenersInitialized = true;
+
+        // --- Vitals Listener ---
+        onSnapshot(doc(db, "devices", deviceId, "iot", "vitals"), (docSnap) => {
+            if (docSnap.exists()) {
+                const data = docSnap.data();
+                manageHistory(deviceId, data);
+                const active   = data.fingerDetected === true;
+                const tsVal    = Number(data.timestamp);
+                const browserNow = Date.now() / 1000;
+                const hrVal    = Number(data.heartRate) || 0;
+                const spVal    = Number(data.spo2) || 0;
+                const tempVal  = Number(data.temperature) || 0;
+
+                document.getElementById('bpm').innerText  = (active && hrVal > 0) ? hrVal.toFixed(0) : "--";
+                document.getElementById('spo2').innerText = (active && spVal > 0) ? spVal.toFixed(0) : "--";
+                document.getElementById('temp').innerText = (tempVal > 0) ? tempVal.toFixed(1) : "--";
+                document.getElementById('msg').innerText = data.lastMessage;
+                
+                document.getElementById('timestamp').innerText = (tsVal > 1600000000) ? new Date(tsVal * 1000).toLocaleTimeString('en-US', { timeZone: 'Asia/Colombo' }) : "--";
+                document.getElementById('fingerStatus').innerText = data.fingerDetected ? "Active" : "No Finger";
+
+                // Professional Fix: If we receive a signal, it is ONLINE.
+                // We only mark offline if the timestamp is clearly from a previous session (stale > 10 min)
+                // or if the browser hasn't heard anything in 15 seconds.
+                if (tsVal > 0 && (tsVal < 1000000 || (browserNow - tsVal) < 600)) {
+                    lastGloveTs = Date.now();
+                } else {
+                    lastGloveTs = 0;
+                }
+
+                updateBar('bpm-bar',  (active ? hrVal : 0), 60,   100, 50,   120,  200);
+                updateBar('spo2-bar', (active ? spVal : 0), 95,   100, 90,   100,  100);
+                updateBar('temp-bar', tempVal, 36.0, 37.5, 35.0, 38.0, 45.0);
+            }
+        });
+
+        async function manageHistory(devId, vitalsData) {
+            const now = Date.now();
+
+            // 1. PRIORITY CHECK: Stop all history tasks if medicine unit is being commanded
+            // 2. WINDOW CHECK: Only process if the 5-minute window has elapsed
+            if (window.priorityActionActive || (now - lastHistorySaveWallTime < HISTORY_SAVE_INTERVAL)) return;
+
+            const hr = Number(vitalsData.heartRate) || 0;
+            const spo2 = Number(vitalsData.spo2) || 0;
+            
+            // 3. VALIDATION: Only capture the "1st correct data row" in this window
+            if (!vitalsData.fingerDetected || !vitalsData.timestamp || hr <= 0 || spo2 <= 0) return;
+
+            if (window.isPruning) return;
+            
+            // Lock the window immediately to prevent duplicate saves from rapid heartbeats
+            lastHistorySaveWallTime = now;
+            // Use a local lock to prevent concurrent database writes
+            window.isPruning = true; 
+
+            try {
+                const historyRef = collection(db, "devices", devId, "history");
+                
+                // 1. Save validated record
+                await addDoc(historyRef, {
+                    ...vitalsData,
+                    dbSavedAt: serverTimestamp()
+                });
+
+                // 2. Optimized Pruning: Use metadata count to delete only the oldest records
+                const countSnap = await getCountFromServer(historyRef);
+                const total = countSnap.data().count;
+                if (total > 100) {
+                    const qOld = query(historyRef, orderBy("timestamp", "asc"), limit(total - 100));
+                    const oldDocs = await getDocs(qOld);
+                    const deletePromises = oldDocs.docs.map(d => deleteDoc(d.ref));
+                    await Promise.all(deletePromises);
+                }
+            } catch (e) { console.error("History rotation error:", e); }
+            finally { window.isPruning = false; }
+        }
+
+        function updateBar(elementId, value, normMin, normMax, warnMin, warnMax, scaleMax) {
+            const el = document.getElementById(elementId);
+            if (!el) return;
+            let pct = (value / scaleMax) * 100;
+            if (pct > 100) pct = 100;
+            if (pct < 0)   pct = 0;
+            let color = '#e74c3c';
+            if      (value >= normMin && value <= normMax) color = '#2ecc71';
+            else if (value >= warnMin && value <= warnMax) color = '#f1c40f';
+            el.style.width = pct + '%';
+            el.style.backgroundColor = color;
+        }
+
+        // Initial scheduler listener setup (dispenser + schedule).
+        // refreshSchedulerListeners() will be called again after every
+        // save / trigger / emergency to get a fresh clean subscription.
+        refreshSchedulerListeners(deviceId);
+    }
+
+    async function performSave() {
+        const btn = document.querySelector('button[onclick="saveSchedule()"]');
+        const originalHTML = btn.innerHTML;
+        
+        let configStr = "";
+        const rows = document.querySelectorAll('.slot-row');
+        if (rows.length > 12) { alert("Max 12 slots allowed"); return; }
+
+        // Reset the editing guard before writing so the Firestore snapshot
+        // that fires immediately after updateDoc is allowed to refresh the UI.
+        window.isUserEditingSchedule = false;
+
+        // Immediate UI Feedback
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Syncing...';
+        btn.disabled = true;
+        window.priorityActionActive = true; 
+
+        rows.forEach((div, index) => {
+            const timeVal = div.querySelector('.time-input').value;
+            if (timeVal) configStr += `${index}-${timeVal},`;
+        });
+        if (configStr.endsWith(',')) configStr = configStr.slice(0, -1);
+
+        try {
+            await updateDoc(doc(db, "devices", currentDeviceId, "iot", "schedule"), {
+                config: configStr,
+                manualTrigger: false
+            });
+            // Soft Shift+F5 for scheduler listeners: tear down + resubscribe
+            // so the confirming snapshot arrives on a clean connection path,
+            // not buried behind vitals write traffic.
+            refreshSchedulerListeners(currentDeviceId);
+            alert("✓ Medicine Schedule Synchronized!");
+        } catch (e) { 
+            alert("Save failed: " + e.message); 
+        } finally {
+            // Release the priority lock and re-enable the button.
+            // isUserEditingSchedule was already reset above, before the write.
+            setTimeout(() => {
+                window.priorityActionActive = false;
+                btn.innerHTML = originalHTML;
+                btn.disabled = false;
+            }, 3000);
+        }
+    }
+
+    async function performTrigger() {
+        const btn = document.querySelector('.btn-danger');
+        const originalHTML = btn.innerHTML;
+        
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Dispensing...';
+        btn.disabled = true;
+        window.priorityActionActive = true;
+
+        try {
+            await updateDoc(doc(db, "devices", currentDeviceId, "iot", "schedule"), {
+                manualTrigger: true
+            });
+            // Soft Shift+F5: recycle listeners so the Arduino's "Running"
+            // and "Done" status snapshots arrive on a clean connection,
+            // not queued behind any in-flight vitals history writes.
+            refreshSchedulerListeners(currentDeviceId);
+            btn.innerHTML = '<i class="fas fa-check-circle"></i> Trigger Sent!';
+        } catch (e) { 
+            btn.innerHTML = '<i class="fas fa-times-circle"></i> Failed — retry';
+            console.error("Emergency trigger failed:", e.message);
+        } finally {
+            // FIX: Reduced from 5000 ms → 2000 ms.  The Arduino detects the
+            // manualTrigger flag within ~1-2 s, so 2 s is enough to show the
+            // confirmation state before the button resets.
+            setTimeout(() => { 
+                window.priorityActionActive = false; 
+                btn.innerHTML = originalHTML;
+                btn.disabled = false;
+            }, 2000);
+        }
+    }
+
+    async function performDownload() {
+        const btn = document.querySelector('button[onclick="downloadCSV()"]');
+        const originalText = btn.innerHTML;
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Generating...';
+        
+        try {
+            // History is stored under the DEVICE, not the PATIENT
+            const q = query(collection(db, "devices", currentDeviceId, "history"), orderBy("timestamp", "desc"), limit(100));
+            const querySnapshot = await getDocs(q);
+            
+            let csv = "Timestamp,Date_Time,HeartRate,SpO2,Temperature,FingerDetected\n";
+            
+            querySnapshot.forEach((doc) => {
+                const data = doc.data();
+                const hr   = data.heartRate    ? Number(data.heartRate)    : 0;
+                const spo2 = data.spo2         ? Number(data.spo2)         : 0;
+
+                // Professional Fix: Filter out readings without finger detection or with zeroed vitals
+                if (data.fingerDetected !== true || hr <= 0 || spo2 <= 0) return;
+
+                const ts   = data.timestamp?.seconds ? data.timestamp.seconds : (Number(data.timestamp) || 0);
+                const date = new Date(ts * 1000).toLocaleString('en-US', { timeZone: 'Asia/Colombo' });
+                const temp = data.temperature  ? Number(data.temperature)  : 0;
+                const finger = data.fingerDetected ? data.fingerDetected   : false;
+                csv += `${ts},"${date}",${hr},${spo2},${temp},${finger}\n`;
+            });
+            
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url  = window.URL.createObjectURL(blob);
+            const a    = document.createElement('a');
+            a.href     = url;
+            a.download = "hygeia_ml_data.csv";
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            window.URL.revokeObjectURL(url);
+        } catch (e) {
+            console.error("Error downloading CSV:", e);
+            alert("Failed to download history. Check console for details.");
+        }
+        btn.innerHTML = originalText;
+    };
+
+    // --- Connection Status Logic ---
+    setInterval(() => {
+        updateConnectionStatus('glove-status',     lastGloveTs);
+        updateConnectionStatus('dispenser-status', lastDispenserTs);
+    }, 2000);
+
+    function updateConnectionStatus(elementId, lastTs) {
+        const el  = document.getElementById(elementId);
+        const now = Date.now();
+        const diff = now - lastTs;
+        // If we've seen a signal in the last 15 seconds, it's definitely Online.
+        const isOnline = (lastTs !== 0 && (now - lastTs) < 15000);
+
+        if (isOnline) {
+            el.className = 'connection-status status-online';
+            el.innerHTML = '<span class="status-dot dot-online"></span> Online';
+        } else {
+            el.className = 'connection-status status-offline';
+            el.innerHTML = '<span class="status-dot dot-offline"></span> Offline';
+        }
+    }
+</script>
+
+</body>
+</html>
